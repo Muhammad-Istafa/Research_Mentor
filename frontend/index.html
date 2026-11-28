@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Mentor Agent — Agentathon Research OS</title>
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafafa;
+      color: #111827;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .prose h1, .prose h2, .prose h3 { font-weight: 600; margin-top: 1.1em; margin-bottom: 0.45em; color: #111827; }
+    .prose h1 { font-size: 1.25rem; }
+    .prose h2 { font-size: 1.075rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.25rem; }
+    .prose h3 { font-size: 0.975rem; }
+    .prose p { margin-bottom: 0.65em; line-height: 1.6; font-size: 0.9rem; color: #374151; }
+    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.75em; font-size: 0.9rem; color: #374151; }
+    .prose ul { list-style-type: disc; }
+    .prose ol { list-style-type: decimal; }
+    .prose table { width: 100%; border-collapse: collapse; margin: 0.85em 0; font-size: 0.825rem; }
+    .prose th, .prose td { border: 1px solid #e5e7eb; padding: 0.45rem 0.6rem; text-align: left; }
+    .prose th { background: #f3f4f6; font-weight: 600; }
+    .prose pre { background: #111827; color: #f9fafb; padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.8rem; margin: 0.65em 0; }
+    .prose code { background: #f3f4f6; padding: 0.1rem 0.3rem; border-radius: 0.25rem; font-size: 0.82em; }
+    .prose pre code { background: transparent; padding: 0; }
+    .prose a { color: #2563eb; text-decoration: underline; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-semibold text-sm tracking-tight">
+          RM
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-semibold text-zinc-900 tracking-tight">Research Mentor Agent</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
+              Agentathon · Automating Boring Stuff
+            </span>
+          </div>
+          <p class="text-xs text-zinc-500">Zero-hallucination Academic Lineage, Readiness Audit, Professor Fit &amp; Starter Pack OS</p>
+        </div>
+      </div>
+
+      <div id="mcp-status-bar" class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-zinc-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Academix MCP
+        </span>
+        <span id="badge-serpapi" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-zinc-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+          Google Scholar MCP
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-zinc-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Filesystem MCP
+        </span>
+        <span id="badge-model" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-900 text-white font-mono text-[11px]">
+          model: loading...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workspace (70% / 30%) -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-[7fr_3fr] gap-5 items-start">
+    <!-- Left / Main Workspace (70%) -->
+    <section class="min-w-0 flex flex-col gap-5">
+      <!-- Student Onboarding Bar -->
+      <div class="bg-white rounded-xl border border-zinc-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-900">Student Research Intake</h2>
+            <p class="text-xs text-zinc-500">Enter your target topic, background skills, or upload a PDF CV. Persists across turns in SQLite.</p>
+          </div>
+          <button
+            id="btn-sample-demo"
+            type="button"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 transition"
+            title="Populates a realistic student profile and runs a live agent pipeline"
+          >
+            Run Sample Student Demo (Live)
+          </button>
+        </div>
+
+        <form id="mentor-form" class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label for="input-topic" class="block text-xs font-medium text-zinc-700 mb-1">Research Topic / Goal *</label>
+              <input
+                id="input-topic"
+                type="text"
+                required
+                placeholder="e.g. Vision Transformers for Medical AI"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-4">
+              <label for="input-skills" class="block text-xs font-medium text-zinc-700 mb-1">Current Technical Skills</label>
+              <input
+                id="input-skills"
+                type="text"
+                placeholder="e.g. Python, Linear Algebra, Basic CNNs"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-3">
+              <label for="input-level" class="block text-xs font-medium text-zinc-700 mb-1">Academic Level</label>
+              <input
+                id="input-level"
+                type="text"
+                placeholder="e.g. 2nd-year CS Undergrad"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-3">
+              <label for="input-name" class="block text-xs font-medium text-zinc-700 mb-1">Student Name</label>
+              <input
+                id="input-name"
+                type="text"
+                placeholder="e.g. Alex Rivera"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-4">
+              <label for="input-university" class="block text-xs font-medium text-zinc-700 mb-1">Target University (Optional · Faculty Match)</label>
+              <input
+                id="input-university"
+                type="text"
+                placeholder="e.g. FAST NUCES, MIT, LUMS"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-3">
+              <label for="input-interests" class="block text-xs font-medium text-zinc-700 mb-1">Interests (Optional)</label>
+              <input
+                id="input-interests"
+                type="text"
+                placeholder="e.g. Segmentation, Security"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-1">
+              <label for="input-max-papers" class="block text-xs font-medium text-zinc-700 mb-1" title="Paper credit limit per run">Papers</label>
+              <input
+                id="input-max-papers"
+                type="number"
+                min="3"
+                max="15"
+                value="10"
+                class="w-full px-2.5 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+            <div class="md:col-span-1">
+              <label for="input-time-budget" class="block text-xs font-medium text-zinc-700 mb-1" title="Max seconds before graceful synthesis">Sec</label>
+              <input
+                id="input-time-budget"
+                type="number"
+                min="20"
+                max="180"
+                value="90"
+                class="w-full px-2.5 py-2 text-sm rounded-lg border border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-900"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-700 transition">
+              <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+              </svg>
+              <span id="cv-upload-label">Upload PDF CV</span>
+              <input id="input-cv-file" type="file" accept=".pdf,application/pdf" class="hidden" />
+            </label>
+
+            <button
+              id="btn-run-agent"
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-medium rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:bg-zinc-400 text-white transition shadow-sm"
+            >
+              <span id="run-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+              <span id="run-btn-text">Run Research Mentor Agent</span>
+            </button>
+          </div>
+
+          <!-- Extracted CV Preview Pill / Box -->
+          <div id="cv-preview-box" class="hidden bg-zinc-50 border border-zinc-200 rounded-lg p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-zinc-800" id="cv-filename-label">CV Parsed</span>
+              <button id="btn-clear-cv" type="button" class="text-xs text-zinc-500 hover:text-zinc-900">Remove</button>
+            </div>
+            <textarea
+              id="input-cv-text"
+              rows="2"
+              class="w-full text-xs font-mono bg-white border border-zinc-200 rounded p-2 text-zinc-700"
+              placeholder="Extracted CV text..."
+            ></textarea>
+          </div>
+        </form>
+
+        <div id="run-alert" class="hidden mt-3 px-3 py-2 rounded-lg text-xs border"></div>
+      </div>
+
+      <!-- 5 Interactive Workspace Tabs -->
+      <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div class="border-b border-zinc-200 px-3 sm:px-5 pt-2 flex flex-wrap items-center justify-between gap-2 bg-zinc-50/70">
+          <nav class="flex flex-wrap gap-1" aria-label="Workspace Tabs">
+            <button data-tab="overview" class="tab-btn active px-3.5 py-2.5 text-xs font-medium border-b-2 border-zinc-900 text-zinc-900">
+              1. Overview &amp; Readiness Audit
+            </button>
+            <button data-tab="lineage" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-900">
+              2. Paper Lineage Graph
+            </button>
+            <button data-tab="professors" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-900">
+              3. Professor Fit Matrix
+            </button>
+            <button data-tab="roadmap" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-900">
+              4. Weekly Roadmap
+            </button>
+            <button data-tab="files" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-zinc-500 hover:text-zinc-900">
+              5. Starter Pack Files
+            </button>
+          </nav>
+
+          <button id="btn-refresh-workspace" type="button" class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 py-1 px-2 rounded hover:bg-zinc-100">
+            Refresh DB
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6">
+          <!-- TAB 1: OVERVIEW & READINESS -->
+          <div id="tab-overview" class="tab-panel space-y-6">
+            <div id="overview-empty" class="text-center py-10 text-zinc-500 text-sm">
+              No research session persisted yet. Submit a topic above (or click <strong>Run Sample Student Demo (Live)</strong>) to generate a real Readiness Audit, Paper Lineage, Professor Fit Matrix, and Starter Pack.
+            </div>
+
+            <div id="overview-content" class="hidden space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                <!-- Readiness Ring Card -->
+                <div class="md:col-span-5 rounded-xl border border-zinc-200 p-5 flex items-center gap-5 bg-zinc-50/50">
+                  <div class="relative w-24 h-24 shrink-0">
+                    <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="42" stroke="#e4e4e7" stroke-width="9" fill="none" />
+                      <circle
+                        id="readiness-ring"
+                        cx="50" cy="50" r="42"
+                        stroke="#18181b"
+                        stroke-width="9"
+                        stroke-linecap="round"
+                        fill="none"
+                        stroke-dasharray="263.89"
+                        stroke-dashoffset="263.89"
+                      />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <span id="readiness-percent" class="text-xl font-bold text-zinc-900">0%</span>
+                      <span class="text-[10px] uppercase tracking-wider text-zinc-500">Ready</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 min-w-0">
+                    <div class="text-xs font-medium uppercase tracking-wider text-zinc-500">Deterministic Audit</div>
+                    <h3 id="overview-topic" class="text-sm font-semibold text-zinc-900 truncate">—</h3>
+                    <div class="text-xs text-zinc-600">
+                      Prep estimate: <strong id="overview-prep-hours" class="text-zinc-900">0 hrs</strong>
+                    </div>
+                    <div id="overview-timestamp" class="text-[11px] text-zinc-400 font-mono"></div>
+                  </div>
+                </div>
+
+                <!-- Student Memory Card -->
+                <div class="md:col-span-7 rounded-xl border border-zinc-200 p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Persistent Student Memory (SQLite)</h3>
+                    <div class="flex items-center gap-1.5">
+                      <span id="overview-university-badge" class="hidden text-xs px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 font-medium"></span>
+                      <span id="overview-student-level" class="text-xs px-2 py-0.5 rounded bg-zinc-100 text-zinc-700"></span>
+                    </div>
+                  </div>
+                  <div class="text-sm font-medium text-zinc-900" id="overview-student-name">Student Profile</div>
+                  <div class="space-y-2 text-xs">
+                    <div>
+                      <span class="font-medium text-zinc-700">Known Skills:</span>
+                      <div id="overview-student-skills" class="flex flex-wrap gap-1.5 mt-1"></div>
+                    </div>
+                    <div>
+                      <span class="font-medium text-zinc-700">Interests:</span>
+                      <div id="overview-student-interests" class="flex flex-wrap gap-1.5 mt-1"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Prerequisite Breakdown -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+                  <h4 class="text-xs font-semibold text-emerald-900 mb-2">Matched Prerequisites</h4>
+                  <div id="chips-matched" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                  <h4 class="text-xs font-semibold text-amber-900 mb-2">Partial Skills (Need Refresh)</h4>
+                  <div id="chips-partial" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
+                  <h4 class="text-xs font-semibold text-rose-900 mb-2">Missing Prerequisites</h4>
+                  <div id="chips-missing" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <!-- Final Agent Summary Markdown -->
+              <div id="agent-summary-card" class="hidden rounded-xl border border-zinc-200 p-5">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">Latest Agent Brief</h3>
+                <div id="agent-summary-markdown" class="prose max-w-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PAPER LINEAGE GRAPH -->
+          <div id="tab-lineage" class="tab-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-zinc-900">Paper Evolution Lineage</h3>
+                <p class="text-xs text-zinc-500">Grounded strictly in live papers and citation links returned by Academix / Google Scholar MCP.</p>
+              </div>
+              <button id="btn-copy-mermaid" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 hover:bg-zinc-50 text-zinc-700">
+                Copy Mermaid Code
+              </button>
+            </div>
+
+            <div id="mermaid-container" class="rounded-xl border border-zinc-200 bg-zinc-50 p-4 overflow-x-auto min-h-[180px] flex items-center justify-center text-xs text-zinc-500">
+              No lineage graph rendered yet.
+            </div>
+
+            <div id="edges-list" class="hidden space-y-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Citation Evolution Edges</h4>
+              <div id="edges-items" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+            </div>
+
+            <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-zinc-50 text-zinc-600 uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3 border-b border-zinc-200">Year</th>
+                    <th class="py-2.5 px-3 border-b border-zinc-200">Paper &amp; Authors</th>
+                    <th class="py-2.5 px-3 border-b border-zinc-200">Venue</th>
+                    <th class="py-2.5 px-3 border-b border-zinc-200">Citations</th>
+                    <th class="py-2.5 px-3 border-b border-zinc-200">Role in Lineage</th>
+                  </tr>
+                </thead>
+                <tbody id="papers-table-body" class="divide-y divide-zinc-200">
+                  <tr>
+                    <td colspan="5" class="py-8 text-center text-zinc-500">No papers loaded yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: PROFESSOR FIT MATRIX -->
+          <div id="tab-professors" class="tab-panel hidden space-y-5">
+            <div>
+              <h3 class="text-sm font-semibold text-zinc-900">Professor Fit Matrix &amp; Outreach Drafts</h3>
+              <p class="text-xs text-zinc-500">Deterministic fit scores computed against real retrieved author publications and affiliations.</p>
+            </div>
+
+            <div id="professors-container" class="space-y-4">
+              <div class="text-center py-8 text-xs text-zinc-500 border border-dashed border-zinc-300 rounded-xl">
+                No professor matches saved yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: WEEKLY ROADMAP -->
+          <div id="tab-roadmap" class="tab-panel hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-zinc-900">Sequenced Weekly Study Roadmap</h3>
+                <p class="text-xs text-zinc-500">Missing prerequisites scheduled first, followed by survey and core lineage papers.</p>
+              </div>
+              <a
+                id="btn-download-ics"
+                href="/api/files/study_roadmap.ics?download=1"
+                class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white transition"
+              >
+                Download .ics Calendar
+              </a>
+            </div>
+
+            <div id="roadmap-container" class="space-y-3">
+              <div class="text-center py-8 text-xs text-zinc-500 border border-dashed border-zinc-300 rounded-xl">
+                No roadmap tasks saved yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: STARTER PACK FILES -->
+          <div id="tab-files" class="tab-panel hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-zinc-900">Generated Starter Pack (<code class="font-mono text-xs">student_workspace/</code>)</h3>
+                <p class="text-xs text-zinc-500">Autonomous file outputs written via Filesystem MCP.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div id="files-list" class="md:col-span-4 space-y-2">
+                <div class="text-xs text-zinc-500 p-4 border border-dashed border-zinc-300 rounded-lg">
+                  No files generated yet.
+                </div>
+              </div>
+              <div class="md:col-span-8 border border-zinc-200 rounded-xl overflow-hidden flex flex-col bg-zinc-950 text-zinc-100">
+                <div class="px-3.5 py-2 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-xs">
+                  <span id="file-viewer-name" class="font-mono text-zinc-300">Select a file to inspect</span>
+                  <a id="file-viewer-download" href="#" class="hidden text-zinc-300 hover:text-white underline">Download</a>
+                </div>
+                <pre id="file-viewer-content" class="p-4 text-xs font-mono overflow-auto max-h-[420px] whitespace-pre-wrap text-zinc-200">Select any generated Starter Pack file on the left to inspect its real contents.</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel (30%): Live Agent & MCP Decision Trace -->
+    <aside class="min-w-0 bg-white rounded-xl border border-zinc-200 shadow-sm flex flex-col lg:sticky lg:top-20 max-h-[calc(100vh-6.5rem)]">
+      <div class="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">Live Agent &amp; MCP Trace</h2>
+          <p class="text-[11px] text-zinc-500">Real-time Gemini tool calls, fallbacks &amp; MCP responses</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="trace-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 text-zinc-700">0 events</span>
+          <button id="btn-clear-trace" type="button" class="text-[11px] text-zinc-500 hover:text-zinc-900">Clear</button>
+        </div>
+      </div>
+
+      <div id="trace-feed" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs">
+        <div id="trace-empty" class="text-center py-10 text-zinc-400">
+          Waiting for agent execution. Every live MCP tool call, adaptation log, and file write will stream here.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+
+    const state = {
+      running: false,
+      traceCount: 0,
+      latestMermaid: '',
+      cvText: '',
+      workspace: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const text = String(url ?? '').trim();
+      if (!text) return '';
+      if (text.startsWith('http://') || text.startsWith('https://')) return text;
+      if (text.startsWith('10.')) return `https://doi.org/${text}`;
+      return '';
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.remove('active', 'border-zinc-900', 'text-zinc-900');
+          b.classList.add('border-transparent', 'text-zinc-500');
+        });
+        btn.classList.add('active', 'border-zinc-900', 'text-zinc-900');
+        btn.classList.remove('border-transparent', 'text-zinc-500');
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+        });
+        $(`tab-${target}`).classList.remove('hidden');
+
+        if (target === 'lineage' && state.latestMermaid) {
+          renderMermaidDiagram(state.latestMermaid);
+        }
+      });
+    });
+
+    function showAlert(message, kind = 'info') {
+      const box = $('run-alert');
+      box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-zinc-50', 'border-zinc-200', 'text-zinc-800');
+      if (kind === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else if (kind === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        box.classList.add('bg-zinc-50', 'border-zinc-200', 'text-zinc-800');
+      }
+      box.textContent = message;
+    }
+
+    function hideAlert() {
+      $('run-alert').classList.add('hidden');
+    }
+
+    function badgeClassForServer(server) {
+      const s = String(server || '').toLowerCase();
+      if (s.includes('academix')) return 'bg-indigo-50 text-indigo-800 border-indigo-200';
+      if (s.includes('scholar') || s.includes('serpapi')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (s.includes('openalex') || s.includes('institutional')) return 'bg-sky-50 text-sky-800 border-sky-200';
+      if (s.includes('filesystem')) return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (s.includes('adaptation')) return 'bg-rose-50 text-rose-800 border-rose-200';
+      return 'bg-zinc-900 text-white border-zinc-900';
+    }
+
+    function appendTraceEvent(kind, payload) {
+      const feed = $('trace-feed');
+      const empty = $('trace-empty');
+      if (empty) empty.classList.add('hidden');
+
+      state.traceCount += 1;
+      $('trace-count').textContent = `${state.traceCount} events`;
+
+      const card = document.createElement('div');
+      card.className = 'rounded-lg border border-zinc-200 p-2.5 bg-zinc-50/60 space-y-1.5';
+      const ts = new Date().toLocaleTimeString();
+
+      if (kind === 'tool_call') {
+        const isAdapt = payload.tool_name === 'log_adaptation_event';
+        const badgeLabel = isAdapt ? 'Adaptation / Fallback' : (payload.server || 'Tool');
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded border text-[10px] font-medium ${badgeClassForServer(badgeLabel)}">${escapeHtml(badgeLabel)}</span>
+            <span class="text-[10px] font-mono text-zinc-400">${escapeHtml(ts)}</span>
+          </div>
+          <div class="font-mono font-medium text-zinc-900 text-[11px]">${escapeHtml(payload.tool_name)}()</div>
+          <pre class="bg-white border border-zinc-200 rounded p-2 text-[10px] text-zinc-700 overflow-x-auto max-h-28">${escapeHtml(JSON.stringify(payload.arguments || {}, null, 2))}</pre>
+        `;
+      } else if (kind === 'tool_result') {
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded border border-zinc-200 bg-white text-zinc-700 text-[10px] font-medium">Result · ${escapeHtml(payload.tool_name || 'tool')}</span>
+            <span class="text-[10px] font-mono text-zinc-400">${escapeHtml(ts)}</span>
+          </div>
+          <pre class="bg-white border border-zinc-200 rounded p-2 text-[10px] text-zinc-600 overflow-x-auto max-h-28 whitespace-pre-wrap">${escapeHtml(payload.preview || '')}</pre>
+        `;
+      } else if (kind === 'status' || kind === 'agent_thought') {
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[10px] font-medium">${escapeHtml(kind === 'agent_thought' ? 'Agent Reasoning' : 'Pipeline Status')}</span>
+            <span class="text-[10px] font-mono text-zinc-400">${escapeHtml(ts)}</span>
+          </div>
+          <p class="text-[11px] text-zinc-700 whitespace-pre-wrap">${escapeHtml(payload.message || payload.text || '')}</p>
+        `;
+      } else if (kind === 'error') {
+        card.className = 'rounded-lg border border-rose-300 p-2.5 bg-rose-50 space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-semibold text-rose-800 uppercase">Error</span>
+            <span class="text-[10px] font-mono text-rose-500">${escapeHtml(ts)}</span>
+          </div>
+          <p class="text-[11px] text-rose-800 whitespace-pre-wrap">${escapeHtml(payload.message || 'Unknown error')}</p>
+        `;
+      } else if (kind === 'agent_message') {
+        card.className = 'rounded-lg border border-emerald-300 p-2.5 bg-emerald-50/70 space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-semibold text-emerald-900 uppercase">Completed</span>
+            <span class="text-[10px] font-mono text-emerald-700">${escapeHtml(ts)}</span>
+          </div>
+          <p class="text-[11px] text-emerald-900">Structured report ready and workspace persisted.</p>
+        `;
+      }
+
+      feed.appendChild(card);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    $('btn-clear-trace').addEventListener('click', () => {
+      state.traceCount = 0;
+      $('trace-count').textContent = '0 events';
+      $('trace-feed').innerHTML = '<div id="trace-empty" class="text-center py-10 text-zinc-400">Trace cleared.</div>';
+    });
+
+    function cleanMermaidCode(raw) {
+      let code = String(raw || '').trim();
+      const fenced = code.match(/```(?:mermaid)?\s*([\s\S]*?)```/i);
+      if (fenced) code = fenced[1].trim();
+      return code;
+    }
+
+    async function renderMermaidDiagram(raw) {
+      const container = $('mermaid-container');
+      const code = cleanMermaidCode(raw);
+      if (!code) {
+        container.innerHTML = '<span class="text-zinc-500">No Mermaid lineage graph provided in this session.</span>';
+        return;
+      }
+      try {
+        const renderId = `mermaid-svg-${Date.now()}`;
+        const { svg } = await mermaid.render(renderId, code);
+        container.innerHTML = svg;
+      } catch (err) {
+        container.innerHTML = `
+          <div class="w-full text-left space-y-2">
+            <div class="text-xs text-amber-700 font-medium">Mermaid syntax preview fallback:</div>
+            <pre class="bg-white border border-zinc-200 rounded p-3 text-xs font-mono overflow-x-auto">${escapeHtml(code)}</pre>
+          </div>
+        `;
+      }
+    }
+
+    function renderChips(el, items, styleClass) {
+      if (!items || !items.length) {
+        el.innerHTML = '<span class="text-[11px] text-zinc-400">None</span>';
+        return;
+      }
+      el.innerHTML = items
+        .map((item) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium border ${styleClass}">${escapeHtml(item)}</span>`)
+        .join('');
+    }
+
+    async function loadWorkspace() {
+      try {
+        const res = await fetch('/api/workspace');
+        if (!res.ok) return;
+        const data = await res.json();
+        state.workspace = data;
+
+        // Status badges
+        const badgeModel = $('badge-model');
+        badgeModel.textContent = `model: ${data.config?.gemini_model || 'gemini-3.8-flash'}`;
+        const badgeSerp = $('badge-serpapi');
+        if (data.config?.serpapi_enabled) {
+          badgeSerp.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Google Scholar MCP';
+          badgeSerp.classList.remove('text-zinc-600');
+          badgeSerp.classList.add('text-zinc-800');
+        } else {
+          badgeSerp.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Google Scholar (Standby -> Academix)';
+        }
+
+        const profile = data.student_profile;
+        const session = data.latest_session;
+
+        // Files tab
+        renderFilesList(data.workspace_files || []);
+
+        if (!session) {
+          $('overview-empty').classList.remove('hidden');
+          $('overview-content').classList.add('hidden');
+          return;
+        }
+
+        $('overview-empty').classList.add('hidden');
+        $('overview-content').classList.remove('hidden');
+
+        // Readiness Ring
+        const pct = Math.max(0, Math.min(100, Math.round(Number(session.readiness_score || 0))));
+        const circumference = 263.89;
+        $('readiness-ring').style.strokeDashoffset = String(circumference - (pct / 100) * circumference);
+        $('readiness-percent').textContent = `${pct}%`;
+        $('overview-topic').textContent = session.topic || '—';
+        $('overview-prep-hours').textContent = `${session.estimated_prep_hours || 0} hrs`;
+        $('overview-timestamp').textContent = session.created_at ? `Session #${session.id} · ${session.created_at.slice(0, 19).replace('T', ' ')} UTC` : '';
+
+        const activeUni = (session.university || (profile && profile.university) || '').trim();
+        const uniBadge = $('overview-university-badge');
+        if (activeUni) {
+          uniBadge.textContent = `Uni: ${activeUni}`;
+          uniBadge.classList.remove('hidden');
+        } else {
+          uniBadge.classList.add('hidden');
+        }
+
+        if (profile) {
+          $('overview-student-name').textContent = profile.name || 'Student Researcher';
+          $('overview-student-level').textContent = profile.academic_level || 'Level not specified';
+          renderChips($('overview-student-skills'), profile.skills, 'bg-zinc-100 text-zinc-800 border-zinc-200');
+          renderChips($('overview-student-interests'), profile.interests, 'bg-zinc-50 text-zinc-700 border-zinc-200');
+        }
+
+        renderChips($('chips-matched'), session.matched_skills, 'bg-emerald-100/70 text-emerald-900 border-emerald-200');
+        renderChips($('chips-partial'), session.partial_skills, 'bg-amber-100/70 text-amber-900 border-amber-200');
+        renderChips($('chips-missing'), session.missing_skills, 'bg-rose-100/70 text-rose-900 border-rose-200');
+
+        // Lineage Graph & Papers
+        state.latestMermaid = session.mermaid_graph || '';
+        await renderMermaidDiagram(state.latestMermaid);
+
+        const edges = session.paper_edges || [];
+        if (edges.length) {
+          $('edges-list').classList.remove('hidden');
+          $('edges-items').innerHTML = edges.map((e) => `
+            <div class="rounded-lg border border-zinc-200 p-2.5 bg-zinc-50 text-xs">
+              <div class="font-mono text-[11px] text-zinc-700">${escapeHtml(e.source_paper_id)} &rarr; ${escapeHtml(e.target_paper_id)}</div>
+              <div class="text-zinc-600 mt-0.5">${escapeHtml(e.evolution_note)}</div>
+            </div>
+          `).join('');
+        } else {
+          $('edges-list').classList.add('hidden');
+        }
+
+        const papers = session.papers || [];
+        if (papers.length) {
+          $('papers-table-body').innerHTML = papers.map((p) => {
+            const link = safeUrl(p.doi_or_url);
+            const titleHtml = link
+              ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-900 hover:text-blue-700 underline decoration-zinc-300">${escapeHtml(p.title)}</a>`
+              : `<span class="font-medium text-zinc-900">${escapeHtml(p.title)}</span>`;
+            return `
+              <tr class="hover:bg-zinc-50/70">
+                <td class="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">${escapeHtml(p.year)}</td>
+                <td class="py-2.5 px-3">
+                  <div>${titleHtml}</div>
+                  <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(p.authors)}</div>
+                </td>
+                <td class="py-2.5 px-3 text-zinc-600">${escapeHtml(p.venue)}</td>
+                <td class="py-2.5 px-3 font-mono text-zinc-700 whitespace-nowrap">${escapeHtml(p.citations)}</td>
+                <td class="py-2.5 px-3 text-zinc-600">${escapeHtml(p.role_in_lineage)}</td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          $('papers-table-body').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-zinc-500">No papers persisted in this session.</td></tr>';
+        }
+
+        // Professors
+        const profs = session.professors || [];
+        if (profs.length) {
+          $('professors-container').innerHTML = profs.map((prof, idx) => {
+            const link = safeUrl(prof.source_url);
+            const fit = Math.max(0, Math.min(100, Math.round(Number(prof.fit_score || 0))));
+            const hasUniMatch = Boolean(activeUni && prof.affiliation && prof.affiliation !== 'N/A (not provided by source)');
+            const hIndexLabel = prof.h_index !== undefined && prof.h_index !== null && prof.h_index !== '' ? prof.h_index : 'N/A (not provided by source)';
+            const worksLabel = prof.works_count !== undefined && prof.works_count !== null && prof.works_count !== '' ? prof.works_count : 'N/A (not provided by source)';
+            return `
+              <div class="rounded-xl border border-zinc-200 p-4 space-y-3 bg-white">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="text-sm font-semibold text-zinc-900">${escapeHtml(prof.name)}</h4>
+                      ${hasUniMatch ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-medium">University Faculty Match</span>` : ''}
+                      ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 hover:underline">Source Profile &nearr;</a>` : ''}
+                    </div>
+                    <p class="text-xs text-zinc-700 font-medium mt-0.5">${escapeHtml(prof.affiliation)}</p>
+                    <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-zinc-500">
+                      <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">h-index: ${escapeHtml(hIndexLabel)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 font-mono">Works: ${escapeHtml(worksLabel)}</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-1.5"><strong>Recent focus:</strong> ${escapeHtml(prof.recent_focus)}</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-lg font-bold text-zinc-900">${fit}%</div>
+                    <div class="text-[10px] uppercase tracking-wider text-zinc-500">Fit Score</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span class="font-medium text-emerald-800">Matched Strengths:</span>
+                    <div class="flex flex-wrap gap-1 mt-1">
+                      ${(prof.matched_skills || []).map(s => `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(s)}</span>`).join('') || '<span class="text-zinc-400">None</span>'}
+                    </div>
+                  </div>
+                  <div>
+                    <span class="font-medium text-rose-800">Skill Gaps:</span>
+                    <div class="flex flex-wrap gap-1 mt-1">
+                      ${(prof.missing_skills || []).map(s => `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200">${escapeHtml(s)}</span>`).join('') || '<span class="text-zinc-400">None</span>'}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-lg bg-zinc-50 border border-zinc-200 p-3">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-semibold text-zinc-700 uppercase tracking-wider">Personalized Cold Email Draft</span>
+                    <button type="button" data-copy-idx="${idx}" class="copy-email-btn text-[11px] font-medium px-2.5 py-1 rounded border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800">
+                      Copy Email
+                    </button>
+                  </div>
+                  <pre class="text-xs font-mono whitespace-pre-wrap text-zinc-700" id="email-draft-${idx}">${escapeHtml(prof.cold_email_draft || 'No draft generated.')}</pre>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          document.querySelectorAll('.copy-email-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const i = btn.dataset.copyIdx;
+              const txt = $(`email-draft-${i}`).textContent;
+              await navigator.clipboard.writeText(txt);
+              const orig = btn.textContent;
+              btn.textContent = 'Copied!';
+              setTimeout(() => { btn.textContent = orig; }, 1500);
+            });
+          });
+        } else {
+          $('professors-container').innerHTML = '<div class="text-center py-8 text-xs text-zinc-500 border border-dashed border-zinc-300 rounded-xl">No professor matches persisted yet.</div>';
+        }
+
+        // Roadmap
+        const tasks = session.roadmap_tasks || [];
+        if (tasks.length) {
+          const grouped = {};
+          tasks.forEach((t) => {
+            const w = t.week_number || 1;
+            if (!grouped[w]) grouped[w] = [];
+            grouped[w].push(t);
+          });
+          $('roadmap-container').innerHTML = Object.keys(grouped).sort((a, b) => Number(a) - Number(b)).map((week) => `
+            <div class="rounded-xl border border-zinc-200 overflow-hidden">
+              <div class="px-4 py-2 bg-zinc-50 border-b border-zinc-200 text-xs font-semibold text-zinc-800">
+                Week ${escapeHtml(week)}
+              </div>
+              <div class="divide-y divide-zinc-100">
+                ${grouped[week].map((t) => `
+                  <label class="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-zinc-50 cursor-pointer text-xs">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" class="task-toggle rounded border-zinc-300" data-task-id="${t.id}" ${t.status === 'done' ? 'checked' : ''} />
+                      <span class="${t.status === 'done' ? 'line-through text-zinc-400' : 'text-zinc-800 font-medium'}">${escapeHtml(t.task_title)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 text-[11px]">${escapeHtml(t.task_type)}</span>
+                      <span class="font-mono text-zinc-500 text-[11px]">${escapeHtml(t.estimated_hours)}h</span>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+
+          document.querySelectorAll('.task-toggle').forEach((cb) => {
+            cb.addEventListener('change', async () => {
+              const id = cb.dataset.taskId;
+              const status = cb.checked ? 'done' : 'pending';
+              await fetch(`/api/tasks/${id}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status }),
+              });
+              loadWorkspace();
+            });
+          });
+        } else {
+          $('roadmap-container').innerHTML = '<div class="text-center py-8 text-xs text-zinc-500 border border-dashed border-zinc-300 rounded-xl">No roadmap tasks saved yet.</div>';
+        }
+      } catch (err) {
+        console.error('Failed loading workspace:', err);
+      }
+    }
+
+    function renderFilesList(files) {
+      const container = $('files-list');
+      if (!files.length) {
+        container.innerHTML = '<div class="text-xs text-zinc-500 p-4 border border-dashed border-zinc-300 rounded-lg">No generated files in student_workspace/ yet.</div>';
+        return;
+      }
+      container.innerHTML = files.map((f) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs">
+          <button type="button" data-filename="${escapeHtml(f.name)}" class="view-file-btn text-left font-mono font-medium text-zinc-800 hover:text-blue-700 truncate flex-1">
+            ${escapeHtml(f.name)}
+          </button>
+          <span class="text-[11px] text-zinc-400 font-mono shrink-0">${Math.max(1, Math.round((f.size || 0) / 1024 * 10) / 10)} KB</span>
+          <a href="/api/files/${encodeURIComponent(f.name)}?download=1" class="text-[11px] text-zinc-600 hover:text-zinc-900 underline shrink-0">DL</a>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.view-file-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const fname = btn.dataset.filename;
+          const res = await fetch(`/api/files/${encodeURIComponent(fname)}`);
+          if (!res.ok) return;
+          const text = await res.text();
+          $('file-viewer-name').textContent = fname;
+          $('file-viewer-content').textContent = text;
+          const dl = $('file-viewer-download');
+          dl.href = `/api/files/${encodeURIComponent(fname)}?download=1`;
+          dl.classList.remove('hidden');
+        });
+      });
+    }
+
+    // CV Upload
+    $('input-cv-file').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      $('cv-upload-label').textContent = 'Parsing PDF...';
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch('/api/upload-cv', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.detail || 'CV upload failed.', 'error');
+          $('cv-upload-label').textContent = 'Upload PDF CV';
+          return;
+        }
+        state.cvText = data.extracted_text || '';
+        $('input-cv-text').value = state.cvText;
+        $('cv-filename-label').textContent = `CV Parsed: ${data.filename} (${data.char_count} chars)`;
+        $('cv-preview-box').classList.remove('hidden');
+        $('cv-upload-label').textContent = 'CV Uploaded';
+      } catch (err) {
+        showAlert(`CV upload error: ${err.message}`, 'error');
+        $('cv-upload-label').textContent = 'Upload PDF CV';
+      }
+    });
+
+    $('btn-clear-cv').addEventListener('click', () => {
+      state.cvText = '';
+      $('input-cv-text').value = '';
+      $('input-cv-file').value = '';
+      $('cv-preview-box').classList.add('hidden');
+      $('cv-upload-label').textContent = 'Upload PDF CV';
+    });
+
+    $('btn-copy-mermaid').addEventListener('click', async () => {
+      if (!state.latestMermaid) return;
+      await navigator.clipboard.writeText(state.latestMermaid);
+      const btn = $('btn-copy-mermaid');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    });
+
+    $('btn-refresh-workspace').addEventListener('click', loadWorkspace);
+
+    async function runAgent() {
+      if (state.running) return;
+      const topic = $('input-topic').value.trim();
+      if (!topic) {
+        showAlert('Please enter a research topic first.', 'error');
+        return;
+      }
+
+      hideAlert();
+      state.running = true;
+      $('btn-run-agent').disabled = true;
+      $('run-btn-spinner').classList.remove('hidden');
+      $('run-btn-text').textContent = 'Running Agent...';
+
+      const payload = {
+        topic,
+        skills: $('input-skills').value.split(',').map((s) => s.trim()).filter(Boolean),
+        academic_level: $('input-level').value.trim(),
+        student_name: $('input-name').value.trim(),
+        university: $('input-university').value.trim(),
+        interests: $('input-interests').value.split(',').map((s) => s.trim()).filter(Boolean),
+        cv_text: $('input-cv-text').value.trim(),
+        max_papers: Math.max(3, Math.min(15, Number($('input-max-papers').value) || 10)),
+        time_budget_seconds: Math.max(20, Math.min(180, Number($('input-time-budget').value) || 90)),
+        session_id: `session-${Date.now()}`,
+      };
+
+      try {
+        const res = await fetch('/api/run-agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          showAlert(`Agent run failed (${res.status}): ${errBody}`, 'error');
+          appendTraceEvent('error', { message: errBody });
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let currentEvent = 'message';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              const rawData = line.slice(5).trim();
+              if (!rawData) continue;
+              let parsed;
+              try {
+                parsed = JSON.parse(rawData);
+              } catch {
+                parsed = { message: rawData };
+              }
+              if (currentEvent === 'agent_message') {
+                appendTraceEvent('agent_message', parsed);
+                const md = parsed.markdown || parsed.message || '';
+                if (md) {
+                  $('agent-summary-card').classList.remove('hidden');
+                  $('agent-summary-markdown').innerHTML = DOMPurify.sanitize(marked.parse(md));
+                }
+                showAlert('Research Starter Pack generated and saved to SQLite & student_workspace/.', 'success');
+              } else if (currentEvent === 'error') {
+                appendTraceEvent('error', parsed);
+                showAlert(parsed.message || 'Agent encountered an error.', 'error');
+              } else if (currentEvent === 'workspace_updated') {
+                await loadWorkspace();
+              } else {
+                appendTraceEvent(currentEvent, parsed);
+              }
+              currentEvent = 'message';
+            }
+          }
+        }
+        await loadWorkspace();
+      } catch (err) {
+        showAlert(`Connection error: ${err.message}`, 'error');
+        appendTraceEvent('error', { message: err.message });
+      } finally {
+        state.running = false;
+        $('btn-run-agent').disabled = false;
+        $('run-btn-spinner').classList.add('hidden');
+        $('run-btn-text').textContent = 'Run Research Mentor Agent';
+      }
+    }
+
+    $('mentor-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runAgent();
+    });
+
+    $('btn-sample-demo').addEventListener('click', () => {
+      $('input-name').value = 'Maya Chen';
+      $('input-level').value = '2nd-year CS Undergraduate';
+      $('input-topic').value = 'Vision Transformers for Medical Image Segmentation';
+      $('input-skills').value = 'Python, Linear Algebra, Basic CNNs, NumPy';
+      $('input-interests').value = 'Medical AI, Deep Learning, Computer Vision';
+      runAgent();
+    });
+
+    // Initial load
+    loadWorkspace();
+  </script>
+</body>
+</html>

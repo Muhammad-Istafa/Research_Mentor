@@ -1,0 +1,9 @@
+.env
+.env.*
+.venv/
+external/
+__pycache__/
+.pytest_cache/
+data/*.db
+student_workspace/*
+!student_workspace/.gitkeep
