@@ -1,4 +1,6 @@
-FROM python:3.12-slim
+FROM node:24-bookworm-slim AS node_runtime
+
+FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,22 +10,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
     ca-certificates \
-    gnupg \
-    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
+    libstdc++6 \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=node_runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node_runtime /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
+    ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx && \
+    node --version && npm --version && npx --version
+
 RUN pip install --no-cache-dir uv && \
-    npm install -g @modelcontextprotocol/server-filesystem
+    npm install -g @modelcontextprotocol/server-filesystem && \
+    test -x /usr/local/bin/mcp-server-filesystem
 
 WORKDIR /app
 
 RUN mkdir -p /app/external /app/data /app/student_workspace /app/storage && \
     git clone --depth 1 https://github.com/xingyulu23/Academix.git /app/external/Academix && \
-    uv sync --directory /app/external/Academix && \
-    git clone --depth 1 https://github.com/serpapi/serpapi-mcp.git /app/external/serpapi-mcp && \
-    uv sync --directory /app/external/serpapi-mcp --frozen --no-dev && \
-    (uv run --directory /app/external/serpapi-mcp --frozen --no-dev python build-engines.py || true)
+    uv sync --python /usr/local/bin/python --directory /app/external/Academix --no-dev && \
+    test -x /app/external/Academix/.venv/bin/academix && \
+    git clone --depth 1 https://github.com/serpapi/serpapi-mcp.git /app/external/serpapi-mcp
 
 COPY requirements.txt pyproject.toml README.md ./
 RUN pip install --no-cache-dir -r requirements.txt
