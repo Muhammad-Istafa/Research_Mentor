@@ -231,6 +231,21 @@ Runs a live onboarding query through Google ADK + Gemini + MCP servers and verif
 
 ---
 
+## Render Deployment (Free Tier Docker Blueprint)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Muhammad-Istafa/Research_Mentor)
+
+[`render.yaml`](render.yaml) configures a Docker Web Service on Render (`healthCheckPath: /health`, `NODE_OPTIONS=--max-old-space-size=128`, single-worker `uvicorn`):
+
+1. Click **Deploy to Render** above (or go to **Render Dashboard -> New + -> Blueprint** and select `https://github.com/Muhammad-Istafa/Research_Mentor.git`).
+2. Enter your environment variables when prompted (`sync: false` keeps secrets out of Git):
+   - `GOOGLE_API_KEY` *(your Gemini API key)*
+   - `ACADEMIX_EMAIL` *(your email for OpenAlex/CrossRef polite pool)*
+   - `SERPAPI_API_KEY` *(optional — enables Google Scholar MCP)*
+3. Click **Deploy Blueprint** and wait for `GET /health` to pass. *(Note: Render Free tier resets local container storage on spin-down; attach a paid Render Disk at `/app/storage` + set `STORAGE_DIR=/app/storage` if persistent cross-restart disk storage is needed.)*
+
+---
+
 ## Railway Deployment (Docker + Persistent Volume)
 
 This repository includes a production [`Dockerfile`](Dockerfile) (Python 3.12 + Node.js 24 + `uv` + cloned `Academix` & `serpapi-mcp` + pre-installed `@modelcontextprotocol/server-filesystem`) and [`railway.json`](railway.json) configured with `healthcheckPath: "/health"`.

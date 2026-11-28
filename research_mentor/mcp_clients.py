@@ -76,16 +76,21 @@ def build_academix_toolset() -> McpToolset:
         extra_env["SEMANTIC_SCHOLAR_API_KEY"] = s2_key
 
     academix_dir = os.path.abspath(str(ACADEMIX_DIR))
+    local_bin = ACADEMIX_DIR / ".venv" / ("Scripts" if os.name == "nt" else "bin") / (
+        "academix.exe" if os.name == "nt" else "academix"
+    )
+    if local_bin.exists():
+        command = os.path.abspath(str(local_bin))
+        args: list[str] = []
+    else:
+        command = resolve_uv_executable()
+        args = ["run", "--directory", academix_dir, "academix"]
+
     return McpToolset(
         connection_params=StdioConnectionParams(
             server_params=StdioServerParameters(
-                command=resolve_uv_executable(),
-                args=[
-                    "run",
-                    "--directory",
-                    academix_dir,
-                    "academix",
-                ],
+                command=command,
+                args=args,
                 env=_build_subprocess_env(extra_env),
             ),
             timeout=30.0,
