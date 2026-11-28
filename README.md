@@ -1,7 +1,8 @@
 # Research Mentor Agent
 
 **Agentathon Submission · Track: Automating Boring Stuff**  
-Repository: `https://github.com/Muhammad-Istafa/Research_Mentor.git`
+Repository: `https://github.com/Muhammad-Istafa/Research_Mentor.git`  
+Live Demo: **https://research-mentor-agent.containers.snapdeploy.app** *(free container sleeps after ~15 min idle and wakes on request)*
 
 > From *"I want to start research in X"* to a verified **Paper Lineage Graph**, **Deterministic Readiness Audit**, **University-Matched Professor Fit Matrix** with grounded cold emails, and a ready-to-import **Research Starter Pack** — powered by **Google ADK**, **Gemini API**, **SQLite Research OS**, **OpenAlex Institutional Lookup**, and **3 MCP Servers**.
 
@@ -228,6 +229,15 @@ Validates all 12 offline tests: deterministic Readiness & Professor Fit math, RF
 ```
 
 Runs a live onboarding query through Google ADK + Gemini + MCP servers and verifies `data/research_os.db` and all 5 Starter Pack files in `student_workspace/`.
+
+---
+
+## Live Production Deployment (SnapDeploy Docker)
+
+- **Live URL:** **https://research-mentor-agent.containers.snapdeploy.app**
+- **Health Endpoints:** `/health` (`{"status":"ok"}`) & `/api/health` (`academix_enabled`, `serpapi_enabled`, `filesystem_enabled`)
+- **Container Specs:** Deployed from [`Dockerfile`](Dockerfile) (`small`, 512 MB RAM, port `8000`, `NODE_OPTIONS=--max-old-space-size=128`, `--workers 1`).
+- *(Free-tier containers sleep after ~15 minutes of inactivity and wake automatically within ~30–60s on incoming requests.)*
 
 ---
 
